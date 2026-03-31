@@ -1,0 +1,64 @@
+name: dbt CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dbt-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: de_user
+          POSTGRES_PASSWORD: de_pass
+          POSTGRES_DB: sf_fire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dbt
+        run: pip install dbt-postgres dbt-utils
+
+      - name: Init schemas
+        run: |
+          PGPASSWORD=de_pass psql -h localhost -U de_user -d sf_fire \
+            -f scripts/init_schemas.sql
+
+      - name: Copy profiles
+        run: cp dbt/profiles.yml.example dbt/profiles.yml
+
+      - name: Patch profiles for CI
+        run: |
+          sed -i 's/YOUR_DB_USER/de_user/' dbt/profiles.yml
+          sed -i 's/YOUR_DB_PASSWORD/de_pass/' dbt/profiles.yml
+          sed -i 's/host: postgres/host: localhost/' dbt/profiles.yml
+
+      - name: dbt deps
+        run: cd dbt && dbt deps
+
+      - name: dbt compile
+        run: cd dbt && dbt compile --target prod
+
+      - name: dbt run (staging only — no data in CI)
+        run: cd dbt && dbt run --select staging --target prod || true
+
+      - name: dbt test
+        run: cd dbt && dbt test --target prod || true

@@ -1,0 +1,40 @@
+# Data files — too large for git
+data/
+*.csv
+*.parquet
+*.zip
+*.gz
+
+# dbt build artifacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# Airflow
+airflow/logs/
+airflow/plugins/
+
+# Docker volumes
+pgdata/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit these
+profiles.yml        # contains DB passwords — copy from profiles.yml.example
+*.env
+.secrets/

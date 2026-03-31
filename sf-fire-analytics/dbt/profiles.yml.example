@@ -1,0 +1,22 @@
+sf_fire:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: YOUR_DB_USER
+      password: YOUR_DB_PASSWORD
+      dbname: sf_fire
+      schema: public
+      threads: 4
+
+    prod:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: YOUR_DB_USER
+      password: YOUR_DB_PASSWORD
+      dbname: sf_fire
+      schema: public
+      threads: 4
